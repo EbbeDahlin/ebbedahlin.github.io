@@ -29,8 +29,74 @@
     footer{max-width:1200px;margin:50px auto 0;padding:20px 25px;border-top:1px solid #c8ccd1;color:#72777d;font-size:13px}
     @media(max-width:800px){.layout{grid-template-columns:1fr}aside{order:-1}}
   </style>
+
+<style>
+  html { scroll-behavior: smooth; }
+
+  body {
+    opacity: 0;
+    animation: pageIn .7s ease-out forwards;
+  }
+
+  @keyframes pageIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .reading-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 3px;
+    background: #7c3aed;
+    z-index: 9999;
+    box-shadow: 0 0 8px rgba(124,58,237,.45);
+  }
+
+  .archive-section {
+    opacity: 0;
+    transform: translateY(28px);
+    transition: opacity .65s ease, transform .65s ease;
+  }
+
+  .archive-section.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .portrait, .infobox img {
+    transition: transform .35s ease, filter .35s ease, box-shadow .35s ease;
+  }
+
+  .portrait:hover, .infobox img:hover {
+    transform: scale(1.025) rotate(-.4deg);
+    filter: brightness(1.05);
+    box-shadow: 0 10px 24px rgba(0,0,0,.18);
+  }
+
+  blockquote, .quote {
+    transition: transform .3s ease, padding-left .3s ease;
+  }
+
+  blockquote:hover, .quote:hover {
+    transform: translateX(7px);
+    padding-left: 18px;
+  }
+
+  .toc a {
+    display: inline-block;
+    transition: transform .2s ease, color .2s ease;
+  }
+
+  .toc a:hover {
+    transform: translateX(6px);
+  }
+</style>
+
 </head>
 <body>
+<div class="reading-bar" aria-hidden="true"></div>
 <header class="topbar">
   <div class="brand"><a href="arkiv.html">Lilla Stockhults <span>kunskapsarkiv</span></a></div>
   <div class="topnote">Flätarkivet</div>
@@ -69,7 +135,13 @@
   <h2 id="eftermale">Eftermäle</h2>
   <p>Trots sin speciella löklukt blev Sirwan en välkänd flätare och är än idag ihågkommen som <strong>"flätaren som alltid luktade lök."</strong></p>
 
-  <blockquote>"Flätningen glöms kanske bort, men löklukten gör det aldrig."</blockquote>
+  <blockquote>
+<blockquote>”Jag ställde mig först i kön till bussen. På något sätt stod jag plötsligt längst fram.”</blockquote>
+<blockquote>”Sirwan trängde sig på bussen så effektivt att folk trodde det var en ny historisk transportteknik.”</blockquote>
+<blockquote>”Man kunde känna löklukten innan Sirwan ens hade klivit på bussen.”</blockquote>
+<blockquote>”Ingen visste var Sirwan var, men löklukten hade redan anlänt.”</blockquote>
+
+"Flätningen glöms kanske bort, men löklukten gör det aldrig."</blockquote>
 
   <a class="back" href="arkiv.html">← Tillbaka till Lilla Stockhults kunskapsarkiv</a>
 </main>
@@ -88,5 +160,33 @@
 </div>
 
 <footer>Lilla Stockhults kunskapsarkiv · Flätarkivet</footer>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const sections = document.querySelectorAll("main section, .section, .article-section");
+  sections.forEach(section => section.classList.add("archive-section"));
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("visible");
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+
+  sections.forEach(section => observer.observe(section));
+
+  const bar = document.querySelector(".reading-bar");
+  const updateBar = () => {
+    const scrollTop = window.scrollY;
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    bar.style.width = (max > 0 ? (scrollTop / max) * 100 : 0) + "%";
+  };
+  window.addEventListener("scroll", updateBar, { passive: true });
+  updateBar();
+});
+</script>
+
 </body>
 </html>
